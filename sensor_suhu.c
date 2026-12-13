@@ -47,6 +47,25 @@ bool isJenisSensorValid(int jenis) {
     return (jenis >= 1 && jenis <= 3);
 }
 
+/* Meminta jenis sensor sampai user memasukkan angka 1, 2, atau 3 */
+int mintaJenisSensorValid(void) {
+    int jenis;
+    int statusBaca;
+
+    do {
+        printf("Jenis Sensor (1/2/3)    : ");
+        statusBaca = scanf("%d", &jenis);
+        bersihkanBufferInput();
+
+        if (statusBaca != 1 || !isJenisSensorValid(jenis)) {
+            printf("Jenis sensor tidak ada di pilihan! Masukkan 1, 2, atau 3.\n");
+            jenis = 0;
+        }
+    } while (!isJenisSensorValid(jenis));
+
+    return jenis;
+}
+
 /* Validasi nilai sensor dan batas temperatur harus lebih besar dari 0 */
 bool isNilaiBatasValid(float nilaiSensor, float batasTemperatur) {
     return (nilaiSensor > 0.0f && batasTemperatur > 0.0f);
@@ -162,19 +181,14 @@ void inputDataSensorTemp(DaftarSensorTemp *D) {
         scanf(" %[^\n]", temp.namaPanel);
         bersihkanBufferInput();
 
-        printf("Jenis Sensor (1/2/3)    : ");
-        if (scanf("%d", &temp.jenisSensor) != 1) {
+        /* Langsung minta ulang di baris Jenis Sensor jika di luar 1, 2, atau 3 */
+        temp.jenisSensor = mintaJenisSensorValid();
+
+        printf("Nilai Sensor            : ");
+        if (scanf("%f", &temp.nilaiSensor) != 1) {
             inputSukses = false;
         }
         bersihkanBufferInput();
-
-        if (inputSukses) {
-            printf("Nilai Sensor            : ");
-            if (scanf("%f", &temp.nilaiSensor) != 1) {
-                inputSukses = false;
-            }
-            bersihkanBufferInput();
-        }
 
         if (inputSukses) {
             printf("Batas Temperatur        : ");
