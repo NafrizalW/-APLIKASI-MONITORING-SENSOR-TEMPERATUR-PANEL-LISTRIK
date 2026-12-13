@@ -6,8 +6,9 @@
 static void cetakTabelSensorTemp(const DaftarSensorTemp *D);
 static void cetakRingkasanStatistikTemp(const DaftarSensorTemp *D);
 static void cetakSensorTemperaturTertinggi(const DaftarSensorTemp *D);
+/* Syntax static berfungsi untuk membatasi cakupan fungsi hanya dalam file ini */
 
-/* Helper internal untuk membersihkan sisa karakter salah input di buffer keyboard */
+/* Helper internal untuk membersihkan sisa karakter salah input di buffer keyboard (intinya mencegah infinit loop) */
 static void bersihkanBufferInput(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {
