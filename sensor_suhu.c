@@ -3,12 +3,12 @@
 #include "sensor_suhu.h"
 
 /* Sub-fungsi internal khusus modul cetak agar setiap bagian laporan terpisah rapi */
-static void cetakTabelSensorTemp(const DaftarSensorTemp *D);
-static void cetakRingkasanStatistikTemp(const DaftarSensorTemp *D);
-static void cetakSensorTemperaturTertinggi(const DaftarSensorTemp *D);
+static void cetakTabelSensorTemp(const DaftarSensorTemp *D); /* (procedur) Mencetak tabel seluruh data sensor temperatur yang tercatat */
+static void cetakRingkasanStatistikTemp(const DaftarSensorTemp *D); /* (procedur) Mencetak rata-rata temperatur, total kelebihan, dan rekap status */
+static void cetakSensorTemperaturTertinggi(const DaftarSensorTemp *D);  /* (procedur) Mencetak data sensor dengan temperatur aktual (°C) paling tinggi */
 /* Syntax static berfungsi untuk membatasi cakupan fungsi hanya dalam file ini */
 
-/* Helper internal untuk membersihkan sisa karakter salah input di buffer keyboard (intinya mencegah infinit loop) */
+/* (procedur) Helper internal untuk membersihkan sisa karakter salah input di buffer keyboard (intinya mencegah infinit loop) */
 static void bersihkanBufferInput(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {
@@ -16,39 +16,39 @@ static void bersihkanBufferInput(void) {
     }
 }
 
-/* Mengatur jumlah data awal 0 dan menyimpan kapasitas maksimum N */
+/* (procedur) Mengatur jumlah data awal 0 dan menyimpan kapasitas maksimum N */
 void createDaftarSensorTemp(DaftarSensorTemp *D, int N) {
     if (D == NULL) return;
     D->jumlahAktif = 0;
     D->kapasitasMaks = N;
 }
 
-/* Validasi N agar berada pada rentang 1 sampai MAX_SENSOR (20) */
+/* (function) Validasi N agar berada pada rentang 1 sampai MAX_SENSOR (20) */
 bool isValidJumlahN(int N) {
     return (N >= 1 && N <= MAX_SENSOR);
 }
 
-/* Validasi pilihan menu utama */
+/* (function) Validasi pilihan menu utama */
 bool isValidMenu(int opsi) {
     return (opsi >= 1 && opsi <= 3);
 }
 
-/* Validasi string kode sensor tidak kosong */
+/* (function) Validasi string kode sensor tidak kosong */
 bool isKodeValid(const char kode[]) {
     return (kode != NULL && strlen(kode) > 0);
 }
 
-/* Validasi string nama panel tidak kosong */
+/* (function) Validasi string nama panel tidak kosong */
 bool isNamaPanelValid(const char nama[]) {
     return (nama != NULL && strlen(nama) > 0);
 }
 
-/* Validasi jenis sensor hanya 1, 2, atau 3 */
+/* (function) Validasi jenis sensor hanya 1, 2, atau 3 */
 bool isJenisSensorValid(int jenis) {
     return (jenis >= 1 && jenis <= 3);
 }
 
-/* Meminta jenis sensor sampai user memasukkan angka 1, 2, atau 3 */
+/* (function) Meminta jenis sensor sampai user memasukkan angka 1, 2, atau 3 */
 int mintaJenisSensorValid(void) {
     int jenis;
     int statusBaca;
@@ -67,12 +67,12 @@ int mintaJenisSensorValid(void) {
     return jenis;
 }
 
-/* Validasi nilai sensor dan batas temperatur harus lebih besar dari 0 */
+/* (function) Validasi nilai sensor dan batas temperatur harus lebih besar dari 0 */
 bool isNilaiBatasValid(float nilaiSensor, float batasTemperatur) {
     return (nilaiSensor > 0.0f && batasTemperatur > 0.0f);
 }
 
-/* Mengecek seluruh syarat validitas data sensor temperatur */
+/* (function) Mengecek seluruh syarat validitas data sensor temperatur */
 bool isDataSensorTempValid(const SensorTemperatur *S) {
     if (S == NULL) return false;
     return isKodeValid(S->kodeSensor) &&
@@ -81,7 +81,7 @@ bool isDataSensorTempValid(const SensorTemperatur *S) {
            isNilaiBatasValid(S->nilaiSensor, S->batasTemperatur);
 }
 
-/* Konversi suhu ke Celsius: 1 = Celsius, 2 = Fahrenheit, 3 = Kelvin */
+/* (function) Konversi suhu ke Celsius: 1 = Celsius, 2 = Fahrenheit, 3 = Kelvin */
 float hitungTemperaturAktual(int jenisSensor, float nilaiSensor) {
     switch (jenisSensor) {
         case 1:
@@ -96,13 +96,13 @@ float hitungTemperaturAktual(int jenisSensor, float nilaiSensor) {
     }
 }
 
-/* Rumus persentase temperatur terhadap batas maksimum (cegah pembagian nol) */
+/* (function) Rumus persentase temperatur terhadap batas maksimum (cegah pembagian nol) */
 float hitungPersentaseTemperatur(float tempAktual, float batasTemp) {
     if (batasTemp <= 0.0f) return 0.0f;
     return (tempAktual / batasTemp) * 100.0f;
 }
 
-/* Menentukan status berdasarkan persentase temperatur */
+/* (procedur) Menentukan status berdasarkan persentase temperatur */
 void tentukanStatusTemperatur(float persentaseTemp, char statusOut[]) {
     if (persentaseTemp < BATAS_PERSEN_WARNING) {
         strcpy(statusOut, "NORMAL");
@@ -113,7 +113,7 @@ void tentukanStatusTemperatur(float persentaseTemp, char statusOut[]) {
     }
 }
 
-/* Menghitung kelebihan temperatur hanya jika statusnya OVERHEAT */
+/* (function) Menghitung kelebihan temperatur hanya jika statusnya OVERHEAT */
 float hitungKelebihanTemperatur(float tempAktual, float batasTemp, const char status[]) {
     if (status != NULL && strcmp(status, "OVERHEAT") == 0) {
         float selisih = tempAktual - batasTemp;
@@ -122,7 +122,7 @@ float hitungKelebihanTemperatur(float tempAktual, float batasTemp, const char st
     return 0.0f;
 }
 
-/* Mengisi seluruh field hasil hitungan pada struct SensorTemperatur secara berurutan */
+/* (procedur) Mengisi seluruh field hasil hitungan pada struct SensorTemperatur secara berurutan */
 void evaluasiSensorTemperatur(SensorTemperatur *S) {
     if (S == NULL) return;
     S->temperaturAktual = hitungTemperaturAktual(S->jenisSensor, S->nilaiSensor);
@@ -131,7 +131,7 @@ void evaluasiSensorTemperatur(SensorTemperatur *S) {
     S->kelebihanTemp = hitungKelebihanTemperatur(S->temperaturAktual, S->batasTemperatur, S->status);
 }
 
-/* Konversi angka jenis sensor ke nama jenis untuk tampilan laporan */
+/* (function) Konversi angka jenis sensor ke nama jenis untuk tampilan laporan */
 const char* getNamaJenisSensorTemp(int jenis) {
     switch (jenis) {
         case 1: return "Celsius";
@@ -141,7 +141,7 @@ const char* getNamaJenisSensorTemp(int jenis) {
     }
 }
 
-/* Menyimpan data sensor yang sudah dievaluasi ke slot array berikutnya */
+/* (function) Menyimpan data sensor yang sudah dievaluasi ke slot array berikutnya */
 bool tambahSensorTempKeDaftar(DaftarSensorTemp *D, SensorTemperatur S) {
     if (D == NULL || D->jumlahAktif >= D->kapasitasMaks) {
         return false;
@@ -152,7 +152,7 @@ bool tambahSensorTempKeDaftar(DaftarSensorTemp *D, SensorTemperatur S) {
     return true;
 }
 
-/* Meminta input data sensor dari keyboard dan mengulang jika ada data tidak valid */
+/* (procedur) Meminta input data sensor dari keyboard dan mengulang jika ada data tidak valid */
 void inputDataSensorTemp(DaftarSensorTemp *D) {
     if (D == NULL) return;
 
@@ -211,7 +211,7 @@ void inputDataSensorTemp(DaftarSensorTemp *D) {
     }
 }
 
-/* Menghitung rata-rata temperatur aktual (°C) seluruh panel aktif */
+/* (function) Menghitung rata-rata temperatur aktual (°C) seluruh panel aktif */
 float hitungRataRataTemperatur(const DaftarSensorTemp *D) {
     if (D == NULL || D->jumlahAktif == 0) return 0.0f;
 
@@ -222,7 +222,7 @@ float hitungRataRataTemperatur(const DaftarSensorTemp *D) {
     return totalTemp / (float)D->jumlahAktif;
 }
 
-/* Menjumlahkan kelebihan temperatur dari semua panel berstatus OVERHEAT */
+/* (function) Menjumlahkan kelebihan temperatur dari semua panel berstatus OVERHEAT */
 float hitungTotalKelebihanTemperatur(const DaftarSensorTemp *D) {
     if (D == NULL) return 0.0f;
 
@@ -235,7 +235,7 @@ float hitungTotalKelebihanTemperatur(const DaftarSensorTemp *D) {
     return totalKelebihan;
 }
 
-/* Menghitung jumlah sensor yang statusnya cocok dengan targetStatus */
+/* (function) Menghitung jumlah sensor yang statusnya cocok dengan targetStatus */
 int hitungJumlahStatusTemp(const DaftarSensorTemp *D, const char targetStatus[]) {
     if (D == NULL || targetStatus == NULL) return 0;
 
@@ -248,7 +248,7 @@ int hitungJumlahStatusTemp(const DaftarSensorTemp *D, const char targetStatus[])
     return count;
 }
 
-/* Menentukan indeks sensor dengan temperatur aktual (°C) paling tinggi */
+/* (function) Menentukan indeks sensor dengan temperatur aktual (°C) paling tinggi */
 int cariIndeksTemperaturTertinggi(const DaftarSensorTemp *D) {
     if (D == NULL || D->jumlahAktif == 0) return -1;
 
@@ -261,7 +261,7 @@ int cariIndeksTemperaturTertinggi(const DaftarSensorTemp *D) {
     return idxMax;
 }
 
-/* Mencetak judul aplikasi dan tabel jenis sensor di awal program */
+/* (procedur) Mencetak judul aplikasi dan tabel jenis sensor di awal program */
 void tampilkanHeaderInfoTemp(void) {
     printf("==========================================================================\n");
     printf("           SISTEM MONITORING SENSOR TEMPERATUR PANEL LISTRIK             \n");
@@ -274,7 +274,7 @@ void tampilkanHeaderInfoTemp(void) {
     printf("==========================================================================\n\n");
 }
 
-/* Bagian 1 laporan: mencetak tabel seluruh data sensor temperatur yang tercatat */
+/* (procedur) Mencetak tabel seluruh data sensor temperatur yang tercatat */
 static void cetakTabelSensorTemp(const DaftarSensorTemp *D) {
     printf("\n===========================================================================================\n");
     printf("                       MONITORING SENSOR TEMPERATUR PANEL LISTRIK                          \n");
@@ -297,7 +297,7 @@ static void cetakTabelSensorTemp(const DaftarSensorTemp *D) {
     printf("===========================================================================================\n");
 }
 
-/* Bagian 2 laporan: mencetak rata-rata temperatur, total kelebihan, dan rekap status */
+/* (procedur) mencetak rata-rata temperatur, total kelebihan, dan rekap status */
 static void cetakRingkasanStatistikTemp(const DaftarSensorTemp *D) {
     printf("Rata-rata Temperatur : %.2f C\n", hitungRataRataTemperatur(D));
     printf("Total Kelebihan      : %.2f C\n", hitungTotalKelebihanTemperatur(D));
@@ -308,7 +308,7 @@ static void cetakRingkasanStatistikTemp(const DaftarSensorTemp *D) {
     printf("OVERHEAT : %d\n", hitungJumlahStatusTemp(D, "OVERHEAT"));
 }
 
-/* Bagian 3 laporan: mencetak detail panel/sensor dengan temperatur tertinggi */
+/* (procedur) mencetak detail panel/sensor dengan temperatur tertinggi */
 static void cetakSensorTemperaturTertinggi(const DaftarSensorTemp *D) {
     int idxMax = cariIndeksTemperaturTertinggi(D);
     if (idxMax != -1) {
@@ -324,7 +324,7 @@ static void cetakSensorTemperaturTertinggi(const DaftarSensorTemp *D) {
     printf("===========================================================================================\n");
 }
 
-/* Menggabungkan seluruh bagian laporan dalam satu modul cetak terpisah */
+/* (procedur) Menggabungkan seluruh bagian laporan dalam satu modul cetak terpisah */
 void cetakLaporanTemperatur(const DaftarSensorTemp *D) {
     if (D == NULL || D->jumlahAktif == 0) {
         printf("\nBelum ada data sensor yang dicatat. Silakan pilih menu 1 terlebih dahulu.\n");

@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "sensor_suhu.h"
 
-/* Helper internal untuk membuang sisa karakter di buffer input setelah scanf */
+/* (procedur) Helper internal untuk membuang sisa karakter di buffer input setelah scanf */
 static void bersihkanBufferMenu(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {
@@ -9,7 +9,7 @@ static void bersihkanBufferMenu(void) {
     }
 }
 
-/* Meminta input jumlah sensor N sampai berada dalam rentang valid (1..20) */
+/* (function) Meminta input jumlah sensor N sampai berada dalam rentang valid (1..20) */
 static int mintaJumlahSensorValid(void) {
     int N;
     int statusBaca;
@@ -28,7 +28,7 @@ static int mintaJumlahSensorValid(void) {
     return N;
 }
 
-/* Menampilkan menu utama dan memvalidasi pilihan sampai bernilai 1, 2, atau 3 */
+/* (function) Menampilkan menu utama dan memvalidasi pilihan sampai bernilai 1, 2, atau 3 */
 static int mintaOpsiMenuValid(void) {
     int pilihan;
     int statusBaca;
@@ -51,7 +51,7 @@ static int mintaOpsiMenuValid(void) {
     return pilihan;
 }
 
-/* Titik masuk program utama: mengatur alur awal dan pemanggilan modul menu */
+/* (function) Titik masuk program utama: mengatur alur awal dan pemanggilan modul menu */
 int main(void) {
     DaftarSensorTemp daftar;
     int pilihan;

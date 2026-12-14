@@ -37,36 +37,36 @@ typedef struct {
 } DaftarSensorTemp;
 
 /* === MODUL INISIALISASI & VALIDASI === */
-void createDaftarSensorTemp(DaftarSensorTemp *D, int N);
-bool isValidJumlahN(int N);
-bool isValidMenu(int opsi);
-bool isKodeValid(const char kode[]);
-bool isNamaPanelValid(const char nama[]);
-bool isJenisSensorValid(int jenis);
-int mintaJenisSensorValid(void);
-bool isNilaiBatasValid(float nilaiSensor, float batasTemperatur);
-bool isDataSensorTempValid(const SensorTemperatur *S);
+void createDaftarSensorTemp(DaftarSensorTemp *D, int N); /* (procedur) Inisialisasi daftar sensor dengan kapasitas N */
+bool isValidJumlahN(int N); /* (function) Mengecek apakah jumlah sensor N berada dalam rentang valid (1..20) */
+bool isValidMenu(int opsi); /* (function) Mengecek apakah opsi menu bernilai 1, 2, atau 3 */
+bool isKodeValid(const char kode[]); /* (function) Mengecek apakah kode sensor valid (T01, T02, dst.) */
+bool isNamaPanelValid(const char nama[]); /* (function) Mengecek apakah nama panel valid (tidak kosong dan tidak melebihi 50 karakter) */
+bool isJenisSensorValid(int jenis); /* (function) Mengecek apakah jenis sensor valid */
+int mintaJenisSensorValid(void); /* (function) Meminta input jenis sensor yang valid */
+bool isNilaiBatasValid(float nilaiSensor, float batasTemperatur); /* (function) Mengecek apakah nilai batas temperatur valid */
+bool isDataSensorTempValid(const SensorTemperatur *S); /* (function) Mengecek apakah data sensor temperatur valid */
 
 /* === MODUL KOMPUTASI (DIPISAH PER RUMUS AGAR HIGH COHESION) === */
-float hitungTemperaturAktual(int jenisSensor, float nilaiSensor);
-float hitungPersentaseTemperatur(float tempAktual, float batasTemp);
-void tentukanStatusTemperatur(float persentaseTemp, char statusOut[]);
-float hitungKelebihanTemperatur(float tempAktual, float batasTemp, const char status[]);
-void evaluasiSensorTemperatur(SensorTemperatur *S);
-const char* getNamaJenisSensorTemp(int jenis);
+float hitungTemperaturAktual(int jenisSensor, float nilaiSensor); /* (function) Menghitung temperatur aktual berdasarkan jenis dan nilai sensor */
+float hitungPersentaseTemperatur(float tempAktual, float batasTemp); /* (function) Menghitung persentase temperatur terhadap batas */
+void tentukanStatusTemperatur(float persentaseTemp, char statusOut[]); /* (function) Menentukan status temperatur berdasarkan persentase */
+float hitungKelebihanTemperatur(float tempAktual, float batasTemp, const char status[]); /* (function) Menghitung kelebihan temperatur berdasarkan status */
+void evaluasiSensorTemperatur(SensorTemperatur *S); /* (procedur) Menilai kondisi sensor temperatur */
+const char* getNamaJenisSensorTemp(int jenis); /* (function) Mendapatkan nama jenis sensor berdasarkan kode jenis */
 
 /* === MODUL MANAJEMEN DATA & INPUT === */
-bool tambahSensorTempKeDaftar(DaftarSensorTemp *D, SensorTemperatur S);
-void inputDataSensorTemp(DaftarSensorTemp *D);
+bool tambahSensorTempKeDaftar(DaftarSensorTemp *D, SensorTemperatur S); /* (function) Menambahkan data sensor ke daftar jika valid dan kapasitas belum penuh */
+void inputDataSensorTemp(DaftarSensorTemp *D); /* (procedur) Meminta input data sensor dari keyboard dan mengulang jika ada data tidak valid */
 
 /* === MODUL REKAPITULASI === */
-float hitungRataRataTemperatur(const DaftarSensorTemp *D);
-float hitungTotalKelebihanTemperatur(const DaftarSensorTemp *D);
-int hitungJumlahStatusTemp(const DaftarSensorTemp *D, const char targetStatus[]);
-int cariIndeksTemperaturTertinggi(const DaftarSensorTemp *D);
+float hitungRataRataTemperatur(const DaftarSensorTemp *D); /* (function) Menghitung rata-rata temperatur aktual (°C) seluruh panel aktif */
+float hitungTotalKelebihanTemperatur(const DaftarSensorTemp *D); /* (function) Menjumlahkan kelebihan temperatur dari semua panel berstatus OVERHEAT */
+int hitungJumlahStatusTemp(const DaftarSensorTemp *D, const char targetStatus[]); /* (function) Menghitung jumlah sensor yang statusnya cocok dengan targetStatus */
+int cariIndeksTemperaturTertinggi(const DaftarSensorTemp *D); /* (function) Menentukan indeks sensor dengan temperatur aktual (°C) paling tinggi */
 
 /* === MODUL LAPORAN / OUTPUT === */
-void tampilkanHeaderInfoTemp(void);
-void cetakLaporanTemperatur(const DaftarSensorTemp *D);
+void tampilkanHeaderInfoTemp(void); /* (procedur) Mencetak judul aplikasi dan tabel jenis sensor di awal program */
+void cetakLaporanTemperatur(const DaftarSensorTemp *D); /* (procedur) Menggabungkan seluruh bagian laporan dalam satu modul cetak terpisah */
 
 #endif
